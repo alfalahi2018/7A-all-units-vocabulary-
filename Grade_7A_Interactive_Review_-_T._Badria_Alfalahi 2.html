@@ -1,0 +1,882 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Grade 7A Interactive Review | T. Badria Alfalahi</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter & Fredoka -->
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Tone.js for Interactive Sound Effects -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+    <!-- Canvas Confetti for Celebration Reinforcement -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <!-- JSZip for Direct SCORM .zip Package Export -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #f0f4ff 0%, #e6eeff 100%);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+        h1, h2, h3, .brand-font {
+            font-family: 'Fredoka', sans-serif;
+        }
+        .glass-card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.6);
+            box-shadow: 0 10px 30px -5px rgba(30, 58, 138, 0.08);
+        }
+        /* Dynamic Theme Palettes tied to Vocabulary Topics */
+        body.theme-entertainment {
+            background: linear-gradient(135deg, #eef2ff 0%, #fae8ff 50%, #e0e7ff 100%);
+        }
+        body.theme-animals {
+            background: linear-gradient(135deg, #ecfdf5 0%, #fef3c7 55%, #d1fae5 100%);
+        }
+        body.theme-travel {
+            background: linear-gradient(135deg, #e0f2fe 0%, #f0f9ff 55%, #fef9c3 100%);
+        }
+        .tab-active {
+            background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
+            color: white;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 15px -3px rgba(37, 99, 235, 0.4);
+        }
+        .option-btn {
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .option-btn:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+        }
+        @keyframes popIn {
+            0% { transform: scale(0.8); opacity: 0; }
+            70% { transform: scale(1.05); }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        .animate-pop {
+            animation: popIn 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+        }
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-6px); }
+            75% { transform: translateX(6px); }
+        }
+        .animate-shake {
+            animation: shake 0.35s ease-in-out;
+        }
+        /* Custom scrollbar */
+        ::-webkit-scrollbar { width: 8px; height: 8px; }
+        ::-webkit-scrollbar-track { background: #f1f5f9; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 99px; }
+        ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+    </style>
+</head>
+<body class="text-slate-800 pb-16">
+
+    <!-- Top Header Banner with Teacher Name -->
+    <header class="bg-gradient-to-r from-blue-900 via-indigo-800 to-blue-800 text-white shadow-xl sticky top-0 z-40">
+        <div class="max-w-6xl mx-auto px-4 py-3 sm:py-4 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+                <div class="w-11 h-11 sm:w-12 sm:h-12 rounded-2xl bg-amber-400 text-blue-950 flex items-center justify-center text-2xl font-bold shadow-md">
+                    <i class="fa-solid fa-graduation-cap"></i>
+                </div>
+                <div>
+                    <div class="flex items-center gap-2 flex-wrap">
+                        <h1 class="text-lg sm:text-2xl font-bold tracking-tight">Grade 7A Interactive Review</h1>
+                        <span class="bg-amber-400/20 border border-amber-300/40 text-amber-200 text-xs font-semibold px-2.5 py-0.5 rounded-full">Semester 1</span>
+                    </div>
+                    <p class="text-xs sm:text-sm text-blue-200 font-medium">
+                        <i class="fa-solid fa-chalkboard-user mr-1 text-amber-300"></i> Prepared by: <span class="text-white font-bold">T. Badria Alfalahi</span>
+                    </p>
+                </div>
+            </div>
+
+            <!-- Live Score, Streak, Spinner & Sound Controls -->
+            <div class="flex items-center gap-2 sm:gap-3 ml-auto">
+                <button onclick="exportScormZip()" class="px-3 py-1.5 sm:px-3.5 sm:py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-white font-bold text-xs sm:text-sm shadow-md transition flex items-center gap-1.5" title="Download Ready-to-Upload SCORM 1.2 ZIP Package">
+                    <i class="fa-solid fa-file-zipper"></i>
+                    <span>Export SCORM</span>
+                </button>
+                <button onclick="openSpinnerModal()" class="px-3 py-1.5 sm:px-3.5 sm:py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-blue-950 font-bold text-xs sm:text-sm shadow-md transition flex items-center gap-1.5" title="Pick a Student Name">
+                    <i class="fa-solid fa-dharmachakra fa-spin" style="animation-duration: 8s;"></i>
+                    <span>Name Wheel</span>
+                </button>
+                <div class="bg-white/10 backdrop-blur-md px-3 py-1.5 rounded-xl border border-white/15 flex items-center gap-2" title="Current Streak">
+                    <i class="fa-solid fa-fire text-orange-400 text-base sm:text-lg"></i>
+                    <span id="streakDisplay" class="font-bold text-sm sm:text-base">0</span>
+                </div>
+                <div class="bg-white/10 backdrop-blur-md px-3 py-1.5 rounded-xl border border-white/15 flex items-center gap-2" title="Total Points">
+                    <i class="fa-solid fa-star text-amber-400 text-base sm:text-lg"></i>
+                    <span id="scoreDisplay" class="font-bold text-sm sm:text-base">0</span>
+                    <span class="text-xs text-blue-200 hidden sm:inline">pts</span>
+                </div>
+                <button id="soundToggle" onclick="toggleSound()" class="p-2.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 transition text-white" title="Toggle Sound Effects">
+                    <i id="soundIcon" class="fa-solid fa-volume-high"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- Overall Progress Bar -->
+        <div class="w-full bg-blue-950/60 h-2">
+            <div id="globalProgress" class="bg-gradient-to-r from-amber-400 via-emerald-400 to-teal-300 h-2 transition-all duration-500" style="width: 0%"></div>
+        </div>
+    </header>
+
+    <!-- Toast Feedback Banner (Floating Motivation) -->
+    <div id="feedbackToast" class="fixed bottom-5 right-5 left-5 sm:left-auto sm:w-96 z-50 pointer-events-none transform translate-y-24 opacity-0 transition-all duration-300">
+        <div id="toastCard" class="rounded-2xl p-4 shadow-2xl border-2 flex items-center gap-3 bg-white">
+            <div id="toastIcon" class="w-11 h-11 rounded-xl flex items-center justify-center text-xl shrink-0"></div>
+            <div>
+                <h4 id="toastTitle" class="font-bold text-sm sm:text-base"></h4>
+                <p id="toastMessage" class="text-xs sm:text-sm text-slate-600 mt-0.5"></p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Student Name Spinner Wheel Modal -->
+    <div id="spinnerModal" class="fixed inset-0 z-50 hidden bg-slate-900/70 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-2xl w-full p-5 sm:p-7 shadow-2xl border border-slate-200 animate-pop max-h-[92vh] overflow-y-auto">
+            <div class="flex items-center justify-between border-b border-slate-200 pb-3 mb-4">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-10 h-10 rounded-xl bg-amber-100 text-amber-600 flex items-center justify-center text-xl">
+                        <i class="fa-solid fa-dharmachakra"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-xl font-bold text-slate-900">Student Name Spinner</h3>
+                        <p class="text-xs text-slate-500">Spin to choose who answers next!</p>
+                    </div>
+                </div>
+                <button onclick="closeSpinnerModal()" class="w-9 h-9 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center transition">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 items-center">
+                <!-- Wheel Canvas Area -->
+                <div class="flex flex-col items-center">
+                    <div class="relative w-64 h-64 sm:w-72 sm:h-72 flex items-center justify-center">
+                        <!-- Pointer Arrow -->
+                        <div class="absolute -top-3 z-20 text-rose-600 text-3xl drop-shadow-md">
+                            <i class="fa-solid fa-caret-down"></i>
+                        </div>
+                        <canvas id="wheelCanvas" class="w-full h-full rounded-full shadow-xl border-4 border-white"></canvas>
+                        <!-- Center Spin Button -->
+                        <button id="spinBtn" onclick="spinWheel()" class="absolute z-10 w-16 h-16 rounded-full bg-blue-900 hover:bg-blue-800 text-white font-extrabold text-xs uppercase tracking-wider border-4 border-amber-400 shadow-lg transition transform active:scale-95">
+                            SPIN!
+                        </button>
+                    </div>
+
+                    <!-- Winner Display -->
+                    <div id="winnerBanner" class="mt-4 w-full text-center p-3 rounded-2xl bg-amber-50 border-2 border-amber-300 hidden">
+                        <span class="text-xs font-bold uppercase tracking-wider text-amber-700 block">Selected Student</span>
+                        <span id="winnerName" class="text-xl sm:text-2xl font-extrabold text-blue-950"></span>
+                    </div>
+                </div>
+
+                <!-- Names Editor -->
+                <div class="flex flex-col h-full">
+                    <label for="studentNamesInput" class="text-sm font-bold text-slate-700 mb-1.5 flex items-center justify-between">
+                        <span>Class Names (one per line)</span>
+                        <span id="nameCountBadge" class="text-xs bg-blue-100 text-blue-700 px-2 py-0.5 rounded-full">0 names</span>
+                    </label>
+                    <textarea id="studentNamesInput" rows="7" oninput="updateWheelNames()" class="w-full rounded-2xl border-2 border-slate-200 focus:border-blue-500 focus:outline-none p-3 text-sm font-medium text-slate-800 resize-none" placeholder="Enter student names, one per line..."></textarea>
+                    <div class="flex items-center justify-between gap-2 mt-3">
+                        <button onclick="removeSelectedWinner()" id="removeWinnerBtn" disabled class="px-3 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 disabled:opacity-40 text-rose-700 font-semibold text-xs transition flex items-center gap-1.5">
+                            <i class="fa-solid fa-user-minus"></i> Remove Chosen
+                        </button>
+                        <button onclick="spinWheel()" class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs sm:text-sm shadow transition flex items-center gap-1.5">
+                            <i class="fa-solid fa-play"></i> Spin Wheel
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Container -->
+    <main class="max-w-6xl mx-auto px-4 pt-6">
+
+        <!-- Unit Navigation Pills -->
+        <nav class="flex overflow-x-auto gap-2 pb-3 mb-6 no-scrollbar" aria-label="Units Navigation">
+            <button onclick="selectUnit('welcome')" id="tab-welcome" class="unit-tab tab-active shrink-0 px-4 py-3 rounded-2xl font-bold text-sm sm:text-base flex items-center gap-2 bg-white text-slate-700 shadow-sm border border-slate-200/80 transition">
+                <span>👋</span> Welcome: WOW! Team
+            </button>
+            <button onclick="selectUnit('unit1')" id="tab-unit1" class="unit-tab shrink-0 px-4 py-3 rounded-2xl font-bold text-sm sm:text-base flex items-center gap-2 bg-white text-slate-700 shadow-sm border border-slate-200/80 transition">
+                <span>🎬</span> Unit 1: Entertainment
+            </button>
+            <button onclick="selectUnit('unit2')" id="tab-unit2" class="unit-tab shrink-0 px-4 py-3 rounded-2xl font-bold text-sm sm:text-base flex items-center gap-2 bg-white text-slate-700 shadow-sm border border-slate-200/80 transition">
+                <span>🐆</span> Unit 2: Awesome Animals
+            </button>
+            <button onclick="selectUnit('unit3')" id="tab-unit3" class="unit-tab shrink-0 px-4 py-3 rounded-2xl font-bold text-sm sm:text-base flex items-center gap-2 bg-white text-slate-700 shadow-sm border border-slate-200/80 transition">
+                <span>✈️</span> Unit 3: Travel
+            </button>
+            <button onclick="selectUnit('vocabpics')" id="tab-vocabpics" class="unit-tab shrink-0 px-4 py-3 rounded-2xl font-bold text-sm sm:text-base flex items-center gap-2 bg-white text-slate-700 shadow-sm border border-slate-200/80 transition">
+                <span>📚</span> Picture Vocabulary Theme
+            </button>
+            <button onclick="selectUnit('club1')" id="tab-club1" class="unit-tab shrink-0 px-4 py-3 rounded-2xl font-bold text-sm sm:text-base flex items-center gap-2 bg-white text-slate-700 shadow-sm border border-slate-200/80 transition">
+                <span>🌍</span> Learning Club 1
+            </button>
+            <button onclick="selectUnit('exam')" id="tab-exam" class="unit-tab shrink-0 px-4 py-3 rounded-2xl font-bold text-sm sm:text-base flex items-center gap-2 bg-white text-slate-700 shadow-sm border border-slate-200/80 transition">
+                <span>🏆</span> Final Exam Practice
+            </button>
+        </nav>
+
+        <!-- Unit Header & Quick Stats -->
+        <div class="glass-card rounded-3xl p-5 sm:p-6 mb-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+                <span id="unitBadge" class="inline-block px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-blue-100 text-blue-700 mb-2">Welcome Unit</span>
+                <h2 id="unitTitle" class="text-2xl sm:text-3xl font-bold text-slate-900">Meet the WOW! Team</h2>
+                <p id="unitDesc" class="text-slate-600 text-sm sm:text-base mt-1">Review magazine vocabulary, introductions, and getting to know the team.</p>
+            </div>
+            <div class="flex items-center gap-3 self-start sm:self-center">
+                <select id="vocabThemeSelector" onchange="applyVocabularyTheme(this.value)" class="px-3 py-2.5 rounded-2xl bg-blue-50 border border-blue-200 text-blue-900 font-bold text-xs sm:text-sm focus:outline-none cursor-pointer" title="Switch Visual Theme">
+                    <option value="default">🎨 Theme: Classic Blue</option>
+                    <option value="entertainment">🎬 Theme: Spotlight &amp; Stage</option>
+                    <option value="animals">🌿 Theme: Wild Safari &amp; Nature</option>
+                    <option value="travel">🧳 Theme: World Explorer</option>
+                </select>
+                <div class="bg-slate-100 px-4 py-2.5 rounded-2xl text-center">
+                    <span class="block text-xs text-slate-500 font-semibold uppercase">Unit Progress</span>
+                    <span id="unitProgressText" class="text-lg font-extrabold text-blue-700">0 / 0</span>
+                </div>
+                <button onclick="resetCurrentUnit()" class="px-4 py-3 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-sm transition flex items-center gap-2" title="Retry this unit">
+                    <i class="fa-solid fa-rotate-right"></i> <span class="hidden md:inline">Reset Unit</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Dynamic Questions Container -->
+        <div id="questionsContainer" class="space-y-6"></div>
+
+        <!-- Unit Completion Celebration Card -->
+        <div id="unitCompleteBanner" class="hidden mt-8 glass-card rounded-3xl p-8 text-center border-2 border-emerald-400 bg-gradient-to-b from-emerald-50 to-white animate-pop">
+            <div class="w-20 h-20 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center text-4xl mx-auto mb-4 shadow-inner">
+                <i class="fa-solid fa-trophy"></i>
+            </div>
+            <h3 class="text-2xl sm:text-3xl font-bold text-slate-900 mb-2">Outstanding Work, Champion!</h3>
+            <p id="unitCompleteMsg" class="text-slate-600 max-w-lg mx-auto mb-6">You have completed all activities in this section with instant feedback.</p>
+            <div class="flex flex-wrap justify-center gap-3">
+                <button onclick="nextUnit()" class="px-6 py-3.5 rounded-2xl bg-blue-600 hover:bg-blue-700 text-white font-bold shadow-lg shadow-blue-600/30 transition flex items-center gap-2">
+                    Continue to Next Unit <i class="fa-solid fa-arrow-right"></i>
+                </button>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="max-w-6xl mx-auto px-4 mt-12 pt-6 border-t border-slate-200/80 text-center text-slate-500 text-xs sm:text-sm">
+        <p class="font-semibold text-slate-700">Grade 7A English Language Interactive Review • Semester One</p>
+        <p class="mt-1">Prepared by <span class="font-bold text-blue-800">T. Badria Alfalahi</span></p>
+    </footer>
+
+    <script>
+        // ==========================================
+        // 1. AUDIO ENGINE (Tone.js Web Audio Synth)
+        // ==========================================
+        let soundEnabled = true;
+        let synth = null;
+
+        function initAudio() {
+            if (!synth && typeof Tone !== 'undefined') {
+                synth = new Tone.PolySynth(Tone.Synth).toDestination();
+                synth.volume.value = -8;
+            }
+        }
+
+        function toggleSound() {
+            soundEnabled = !soundEnabled;
+            const icon = document.getElementById('soundIcon');
+            icon.className = soundEnabled ? 'fa-solid fa-volume-high' : 'fa-solid fa-volume-xmark text-red-300';
+            showToast(
+                soundEnabled ? 'Sound Effects On' : 'Sound Effects Muted',
+                soundEnabled ? 'Audio feedback is active!' : 'Audio feedback is muted.',
+                'info'
+            );
+        }
+
+        function playSound(type) {
+            if (!soundEnabled) return;
+            try {
+                if (Tone.context.state !== 'running') Tone.start();
+                initAudio();
+                const now = Tone.now();
+                if (type === 'correct') {
+                    synth.triggerAttackRelease(["C5", "E5", "G5"], "16n", now);
+                    synth.triggerAttackRelease(["C6"], "8n", now + 0.12);
+                } else if (type === 'wrong') {
+                    synth.triggerAttackRelease(["E3", "Eb3"], "8n", now);
+                } else if (type === 'complete') {
+                    synth.triggerAttackRelease(["C5", "E5", "G5", "C6"], "8n", now);
+                    synth.triggerAttackRelease(["E5", "G5", "C6", "E6"], "4n", now + 0.2);
+                } else if (type === 'tick') {
+                    synth.triggerAttackRelease(["G5"], "32n", now);
+                }
+            } catch (e) {
+                // Ignore audio context block before user interaction
+            }
+        }
+// ... existing code ... -->
+        const praiseMessages = [
+            "Brilliant job! Keep it up! 🌟",
+            "Spot on! You're an English superstar! 🚀",
+            "Awesome! T. Badria would be proud! 👏",
+            "Fantastic work! Streak growing! 🔥",
+            "Bullseye! Nailed it! 🎯",
+            "Superb! You know your stuff! 🏆"
+        ];
+// ... existing code ... -->
+        function triggerMiniConfetti() {
+            if (typeof confetti === 'function') {
+                confetti({
+                    particleCount: 28,
+                    spread: 50,
+                    origin: { y: 0.75 }
+                });
+            }
+        }
+
+        // ==========================================
+        // 6. STUDENT NAME SPINNER WHEEL LOGIC
+        // ==========================================
+        function applyVocabularyTheme(themeName) {
+            document.body.classList.remove('theme-entertainment', 'theme-animals', 'theme-travel');
+            if (themeName === 'entertainment') {
+                document.body.classList.add('theme-entertainment');
+                playSound('tick');
+                showToast('Theme Applied', 'Switched to Spotlight & Stage theme!', 'info');
+            } else if (themeName === 'animals') {
+                document.body.classList.add('theme-animals');
+                playSound('tick');
+                showToast('Theme Applied', 'Switched to Wild Safari & Nature theme!', 'info');
+            } else if (themeName === 'travel') {
+                document.body.classList.add('theme-travel');
+                playSound('tick');
+                showToast('Theme Applied', 'Switched to World Explorer theme!', 'info');
+            } else {
+                showToast('Theme Applied', 'Switched to Classic Blue theme!', 'info');
+            }
+        }
+
+        // Vocabulary banks extracted from the uploaded pictures
+        const PICTURE_VOCAB_SETS = [
+            {
+                id: "pic-u1-jobs",
+                theme: "entertainment",
+                badge: "Unit 1 • Lesson 1 Vocabulary (p. 15)",
+                title: "Entertainment Jobs (1–12)",
+                hint: "Match each picture number or clue with the exact job word from Lesson 1.",
+                items: [
+                    { prompt: "1. Tells jokes on stage in front of a red curtain", answer: "comedian", icon: "🎤" },
+                    { prompt: "2. Draws and animates cartoon scenes on sheets", answer: "animator", icon: "✏️" },
+                    { prompt: "3. Types stories and scripts on a laptop", answer: "writer", icon: "💻" },
+                    { prompt: "4. Films scenes using a professional camera", answer: "camera operator", icon: "🎥" },
+                    { prompt: "5. Hosts and speaks on a TV show", answer: "presenter", icon: "🎙️" },
+                    { prompt: "6. Wears colourful makeup, red nose and a bright wig", answer: "clown", icon: "🤡" },
+                    { prompt: "7. Edits audio tracks and sound waves on a screen", answer: "sound editor", icon: "🎧" },
+                    { prompt: "8. Balances on a unicycle and juggles on stage", answer: "performer", icon: "🤹" },
+                    { prompt: "9. Controls hand puppets during a show", answer: "puppeteer", icon: "🧸" },
+                    { prompt: "10. Performs a daring motorcycle stunt in mid-air", answer: "stunt performer", icon: "🏍️" },
+                    { prompt: "11. Designs outfits and sketches costumes", answer: "costume designer", icon: "👗" },
+                    { prompt: "12. Applies stage make-up to an actor's face", answer: "make-up artist", icon: "💄" }
+                ]
+            },
+            {
+                id: "pic-u1-places",
+                theme: "entertainment",
+                badge: "Unit 1 • Places & Words in Context (pp. 22 & 24)",
+                title: "Places of Entertainment & Adventure Gear",
+                hint: "Identify the places (1–12) and adventure words in context.",
+                items: [
+                    { prompt: "1. Roll a ball down a lane to knock down pins", answer: "bowling alley", icon: "🎳" },
+                    { prompt: "2. Watch sharks and sea life through big glass walls", answer: "aquarium", icon: "🦈" },
+                    { prompt: "3. Safe indoor play area with slides and soft blocks", answer: "soft play centre", icon: "🛝" },
+                    { prompt: "4. See dinosaur/animal skeletons and science exhibits", answer: "science museum", icon: "🦕" },
+                    { prompt: "5. Wear 3D glasses and eat popcorn at a movie", answer: "3D cinema", icon: "🥽" },
+                    { prompt: "6. View paintings on museum walls", answer: "art gallery", icon: "🖼️" },
+                    { prompt: "7. Glide on skates over smooth frozen ice", answer: "ice rink", icon: "⛸️" },
+                    { prompt: "8. Drive past zebras and wildlife in open land", answer: "safari park", icon: "🦓" },
+                    { prompt: "9. Ride big rollercoasters and thrill attractions", answer: "theme park", icon: "🎢" },
+                    { prompt: "10. Big colourful entrance with acrobats and acts", answer: "circus", icon: "🎪" },
+                    { prompt: "11. Watch stars and planets projected above you", answer: "planetarium", icon: "🌌" },
+                    { prompt: "12. High ropes and outdoor adventure course", answer: "adventure playground", icon: "🧗" },
+                    { prompt: "Context Word: Sliding along a suspended cable", answer: "zip wire", icon: "🪢" },
+                    { prompt: "Context Word: Bouncing mat for jumping high", answer: "trampoline", icon: "🤸" },
+                    { prompt: "Context Word: Vertical wall with holds for climbing", answer: "climbing wall", icon: "🧱" },
+                    { prompt: "Context Word: Safety straps worn for climbing or zip wires", answer: "harness", icon: "🦺" },
+                    { prompt: "Context Word: Winding paths to find your way out", answer: "maze", icon: "🌀" },
+                    { prompt: "Context Word: Underground or enclosed passage", answer: "tunnel", icon: "🚇" }
+                ]
+            },
+            {
+                id: "pic-u2-animals",
+                theme: "animals",
+                badge: "Unit 2 • Body Parts, Actions & Context (pp. 41 & 48)",
+                title: "Awesome Animals Vocabulary & Context",
+                hint: "Match animal body parts (1–12), animal verbs (1–12), and words in context.",
+                items: [
+                    { prompt: "Body Part 1: Sharp curved talons on a bird of prey", answer: "claws", icon: "🦅" },
+                    { prompt: "Body Part 2: Long sensitive hairs near a cat's nose", answer: "whiskers", icon: "🐱" },
+                    { prompt: "Body Part 3: Hard mouthpart of a goose or bird", answer: "beak", icon: "🦆" },
+                    { prompt: "Body Part 4: Overlapping plates covering fish or reptiles", answer: "scales", icon: "🐟" },
+                    { prompt: "Body Part 5: Sharp prickles covering a hedgehog", answer: "spines", icon: "🦔" },
+                    { prompt: "Body Part 6: Two feelers on an insect's head", answer: "antennae", icon: "🦗" },
+                    { prompt: "Body Part 7: Soft feet with pads on a dog or cat", answer: "paws", icon: "🐾" },
+                    { prompt: "Body Part 8: Broad flat limbs used for swimming", answer: "flippers", icon: "🦭" },
+                    { prompt: "Body Part 9: Fatty raised part on a camel's back", answer: "hump", icon: "🐪" },
+                    { prompt: "Body Part 10: Long muscular organ used to catch prey", answer: "tongue", icon: "🦎" },
+                    { prompt: "Body Part 11: Two long straight structures on an oryx", answer: "horns", icon: "🦌" },
+                    { prompt: "Body Part 12: Dorsal fin cutting through sea water", answer: "fin", icon: "🦈" },
+                    { prompt: "Action 1: Hedgehog rolling into a tight ball", answer: "curl up", icon: "🦔" },
+                    { prompt: "Action 2: Using teeth to nip or bite", answer: "bite", icon: "🦷" },
+                    { prompt: "Action 3: Wasp or bee pricking with a stinger", answer: "sting", icon: "🐝" },
+                    { prompt: "Action 4: Rabbit digging into the ground", answer: "dig", icon: "🕳️" },
+                    { prompt: "Action 5: Fish no longer alive on the shore", answer: "die", icon: "💀" },
+                    { prompt: "Action 6: Lion opening mouth with a loud roar", answer: "roar", icon: "🦁" },
+                    { prompt: "Action 7: Peeking out secretly from behind a door", answer: "hide", icon: "🙈" },
+                    { prompt: "Action 8: Turtle depositing eggs in sand", answer: "lay eggs", icon: "🥚" },
+                    { prompt: "Action 9: Shark gliding deep underwater", answer: "dive", icon: "🌊" },
+                    { prompt: "Action 10: Stags clashing antlers together", answer: "fight", icon: "⚔️" },
+                    { prompt: "Action 11: Gazelles sprinting fast across the plain", answer: "run away", icon: "🏃" },
+                    { prompt: "Action 12: Birds taking flight over the beach", answer: "fly away", icon: "🕊️" },
+                    { prompt: "Context: Animal with a backbone", answer: "vertebrate", icon: "🦴" },
+                    { prompt: "Context: Animal without a backbone", answer: "invertebrate", icon: "🪱" },
+                    { prompt: "Context: Small six-legged arthropod", answer: "insect", icon: "🐞" },
+                    { prompt: "Context: Cold-blooded scaly animal like a turtle or lizard", answer: "reptile", icon: "🐢" },
+                    { prompt: "Context: Unusual, mysterious or surprising", answer: "strange", icon: "✨" }
+                ]
+            },
+            {
+                id: "pic-u3-travel",
+                theme: "travel",
+                badge: "Unit 3 • Equipment, Verbs & Target Language (p. 67+)",
+                title: "Travel Equipment, Transport Verbs & Target Words",
+                hint: "Practice holiday items (1–12), transport verbs (1–12), and target vocabulary.",
+                items: [
+                    { prompt: "Item 1: Wheeled bag for packing holiday clothes", answer: "suitcase", icon: "🧳" },
+                    { prompt: "Item 2: Official travel document for flying abroad", answer: "passport", icon: "🛂" },
+                    { prompt: "Item 3: Book with maps and info about places to visit", answer: "guidebook", icon: "📖" },
+                    { prompt: "Item 4: Lightweight beach sandals", answer: "flip-flops", icon: "🩴" },
+                    { prompt: "Item 5: Waterproof hooded jacket for rain", answer: "raincoat", icon: "🧥" },
+                    { prompt: "Item 6: Brush used for cleaning teeth", answer: "toothbrush", icon: "🪥" },
+                    { prompt: "Item 7: Pouch holding toiletries like soap and brush", answer: "washbag", icon: "👜" },
+                    { prompt: "Item 8: Cable and plug for powering a phone", answer: "charger", icon: "🔌" },
+                    { prompt: "Item 9: Bar used with water to wash hands", answer: "soap", icon: "🧼" },
+                    { prompt: "Item 10: Soft cushion for resting your head", answer: "pillow", icon: "🛏️" },
+                    { prompt: "Item 11: Folding canopy used in rain", answer: "umbrella", icon: "☂️" },
+                    { prompt: "Item 12: Liquid or tablets taken when feeling unwell", answer: "medicine", icon: "💊" },
+                    { prompt: "Verb 1: Board a ferry, bus or train", answer: "get on", icon: "⛴️" },
+                    { prompt: "Verb 2: Step down to exit a bus or vehicle", answer: "get off", icon: "🚶" },
+                    { prompt: "Verb 3: Run quickly to board a bus on time", answer: "catch a bus", icon: "🚌" },
+                    { prompt: "Verb 4: Load luggage in the car and set off travelling", answer: "go on a journey", icon: "🚗" },
+                    { prompt: "Verb 5: Plane lifting off the runway into the sky", answer: "take off", icon: "🛫" },
+                    { prompt: "Verb 6: Reach a destination or airport terminal", answer: "arrive", icon: "🛬" },
+                    { prompt: "Verb 7: Plane touching down on the runway", answer: "land", icon: "✈️" },
+                    { prompt: "Verb 8: Look around and discover a historic fort", answer: "explore", icon: "🏰" },
+                    { prompt: "Verb 9: Sit down in your seat inside the cabin", answer: "take a seat", icon: "💺" },
+                    { prompt: "Verb 10: Put clothes neatly inside your luggage", answer: "pack your suitcase", icon: "🎒" },
+                    { prompt: "Verb 11: Ride together in a railway carriage", answer: "travel by train", icon: "🚆" },
+                    { prompt: "Verb 12: Drive away from home or start departing", answer: "leave", icon: "🚙" },
+                    { prompt: "Target Word: Track system used by trains", answer: "railway", icon: "🛤️" },
+                    { prompt: "Target Word: Very fast modern train or travel", answer: "high-speed", icon: "🚄" },
+                    { prompt: "Target Word: Go from one side to the other", answer: "cross", icon: "↔️" },
+                    { prompt: "Target Word: Move fast on foot or operate a service", answer: "run", icon: "🏃" },
+                    { prompt: "Target Word: Sleepwear worn at night", answer: "pyjamas", icon: "🌙" },
+                    { prompt: "Target Word: Fast direct train service", answer: "express", icon: "⚡" },
+                    { prompt: "Target Word: Full of activity or people", answer: "busy", icon: "🏙️" },
+                    { prompt: "Target Word: Having good fortune", answer: "lucky", icon: "🍀" },
+                    { prompt: "Target Word: Pleasant, sweet or attractive", answer: "lovely", icon: "🌸" },
+                    { prompt: "Target Word: Completely new and unused", answer: "brand-new", icon: "🆕" },
+                    { prompt: "Target Word: Extremely good or amazing", answer: "wonderful", icon: "🌟" }
+                ]
+            }
+        ];
+
+        let picVocabState = {};
+
+        function renderPictureVocabularyTheme(container) {
+            const wrapper = document.createElement('div');
+            wrapper.className = 'space-y-6';
+
+            // Theme banner & set switcher
+            const banner = document.createElement('div');
+            banner.className = 'glass-card rounded-3xl p-5 sm:p-6 border-l-8 border-amber-400';
+            banner.innerHTML = `
+                <div class="flex flex-wrap items-center justify-between gap-4">
+                    <div>
+                        <span class="text-xs font-extrabold uppercase tracking-wider text-amber-700 bg-amber-100 px-3 py-1 rounded-full">Interactive Vocabulary &amp; Theme Studio</span>
+                        <h3 class="text-xl sm:text-2xl font-bold text-slate-900 mt-2">Vocabulary From Your Pictures</h3>
+                        <p class="text-sm text-slate-600 mt-1">Select a vocabulary set below, switch visual themes, and type or tap the word bank to get instant feedback and reinforcement!</p>
+                    </div>
+                    <div class="flex flex-wrap gap-2" id="picSetTabs"></div>
+                </div>
+            `;
+            wrapper.appendChild(banner);
+
+            const quizHost = document.createElement('div');
+            quizHost.id = 'picQuizHost';
+            quizHost.className = 'space-y-5';
+            wrapper.appendChild(quizHost);
+
+            container.appendChild(wrapper);
+
+            const tabsHost = banner.querySelector('#picSetTabs');
+            PICTURE_VOCAB_SETS.forEach((set, idx) => {
+                const btn = document.createElement('button');
+                btn.className = 'px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold border transition ' + (idx === 0 ? 'bg-blue-600 text-white border-blue-600 shadow' : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50');
+                btn.textContent = set.title;
+                btn.onclick = () => {
+                    Array.from(tabsHost.children).forEach(c => {
+                        c.className = 'px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold border transition bg-white text-slate-700 border-slate-200 hover:bg-slate-50';
+                    });
+                    btn.className = 'px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold border transition bg-blue-600 text-white border-blue-600 shadow';
+                    if (set.theme) {
+                        const sel = document.getElementById('vocabThemeSelector');
+                        if (sel) sel.value = set.theme;
+                        applyVocabularyTheme(set.theme);
+                    }
+                    renderSinglePicSet(set, quizHost);
+                };
+                tabsHost.appendChild(btn);
+            });
+
+            renderSinglePicSet(PICTURE_VOCAB_SETS[0], quizHost);
+        }
+
+        function renderSinglePicSet(set, host) {
+            host.innerHTML = '';
+
+            // Word Bank Chips for quick tapping
+            const wordBankCard = document.createElement('div');
+            wordBankCard.className = 'glass-card rounded-3xl p-4 sm:p-5';
+            const shuffledWords = [...new Set(set.items.map(i => i.answer))].sort();
+            wordBankCard.innerHTML = `
+                <div class="flex items-center justify-between mb-3">
+                    <span class="text-xs font-extrabold uppercase tracking-wider text-blue-700"><i class="fa-solid fa-spell-check mr-1"></i> Word Bank (Click a word to fill active/next blank)</span>
+                    <span class="text-xs text-slate-500 font-semibold">${set.badge}</span>
+                </div>
+                <div class="flex flex-wrap gap-2" id="wordBankChips"></div>
+            `;
+            host.appendChild(wordBankCard);
+
+            const chipsContainer = wordBankCard.querySelector('#wordBankChips');
+            let activeInput = null;
+
+            shuffledWords.forEach(word => {
+                const chip = document.createElement('button');
+                chip.type = 'button';
+                chip.className = 'px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-blue-100 text-slate-800 hover:text-blue-900 font-bold text-xs sm:text-sm border border-slate-200 transition';
+                chip.textContent = word;
+                chip.onclick = () => {
+                    const target = activeInput && !activeInput.disabled
+                        ? activeInput
+                        : Array.from(host.querySelectorAll('input.pic-vocab-input:not(:disabled)'))[0];
+                    if (target) {
+                        target.value = word;
+                        target.focus();
+                        playSound('tick');
+                    }
+                };
+                chipsContainer.appendChild(chip);
+            });
+
+            // Questions Grid
+            const grid = document.createElement('div');
+            grid.className = 'grid grid-cols-1 md:grid-cols-2 gap-4';
+
+            set.items.forEach((item, idx) => {
+                const key = `${set.id}-${idx}`;
+                const saved = picVocabState[key];
+
+                const card = document.createElement('div');
+                card.className = 'glass-card rounded-2xl p-4 flex flex-col justify-between gap-3 border ' + (saved && saved.correct ? 'border-emerald-300 bg-emerald-50/40' : 'border-slate-200/70');
+
+                card.innerHTML = `
+                    <div class="flex items-start gap-3">
+                        <div class="w-10 h-10 rounded-xl bg-amber-100 flex items-center justify-center text-xl shrink-0">${item.icon}</div>
+                        <p class="font-semibold text-slate-800 text-sm sm:text-base leading-snug">${item.prompt}</p>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <input type="text" value="${saved ? saved.value : ''}" ${saved && saved.correct ? 'disabled' : ''}
+                            placeholder="Type vocabulary word..."
+                            class="pic-vocab-input flex-1 px-3.5 py-2.5 rounded-xl border-2 ${saved && saved.correct ? 'border-emerald-400 bg-emerald-50 text-emerald-900 font-bold' : 'border-slate-200 focus:border-blue-500'} focus:outline-none text-sm">
+                        <button type="button" ${saved && saved.correct ? 'disabled' : ''}
+                            class="check-pic-btn px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 disabled:bg-emerald-500 text-white font-bold text-xs sm:text-sm transition shrink-0">
+                            ${saved && saved.correct ? '<i class="fa-solid fa-check"></i>' : 'Check'}
+                        </button>
+                    </div>
+                    <div class="pic-feedback text-xs font-bold ${saved && saved.correct ? 'text-emerald-700' : 'hidden'}">
+                        ${saved && saved.correct ? `✓ Correct: ${item.answer}` : ''}
+                    </div>
+                `;
+
+                const inputEl = card.querySelector('.pic-vocab-input');
+                const btnEl = card.querySelector('.check-pic-btn');
+                const fbEl = card.querySelector('.pic-feedback');
+
+                inputEl.addEventListener('focus', () => { activeInput = inputEl; });
+
+                const evaluate = () => {
+                    const userAns = inputEl.value.trim().toLowerCase();
+                    const expected = item.answer.toLowerCase();
+                    if (!userAns) {
+                        showToast('Empty Answer', 'Type or tap a word from the Word Bank first!', 'info');
+                        return;
+                    }
+                    if (userAns === expected) {
+                        picVocabState[key] = { value: item.answer, correct: true };
+                        inputEl.value = item.answer;
+                        inputEl.disabled = true;
+                        btnEl.disabled = true;
+                        btnEl.className = 'check-pic-btn px-4 py-2.5 rounded-xl bg-emerald-500 text-white font-bold text-xs sm:text-sm shrink-0';
+                        btnEl.innerHTML = '<i class="fa-solid fa-check"></i>';
+                        card.classList.add('border-emerald-300', 'bg-emerald-50/40');
+                        fbEl.className = 'pic-feedback text-xs font-bold text-emerald-700';
+                        fbEl.textContent = `✓ Great job! "${item.answer}" is spot on!`;
+
+                        // Update global score & streak
+                        const scEl = document.getElementById('scoreDisplay');
+                        const stEl = document.getElementById('streakDisplay');
+                        if (scEl) scEl.textContent = String((parseInt(scEl.textContent, 10) || 0) + 10);
+                        if (stEl) stEl.textContent = String((parseInt(stEl.textContent, 10) || 0) + 1);
+
+                        playSound('correct');
+                        triggerMiniConfetti();
+                        const msg = praiseMessages[Math.floor(Math.random() * praiseMessages.length)];
+                        showToast('Awesome!', `${msg} (+10 pts)`, 'correct');
+                        reportScoreToSCORM(Math.min(100, (Object.values(picVocabState).filter(v => v.correct).length * 2)), false);
+                    } else {
+                        card.classList.add('animate-shake');
+                        setTimeout(() => card.classList.remove('animate-shake'), 350);
+                        fbEl.className = 'pic-feedback text-xs font-bold text-rose-600';
+                        fbEl.textContent = `✗ Try again! Hint: starts with "${item.answer[0].toUpperCase()}" (${item.answer.length} letters).`;
+                        playSound('wrong');
+                        showToast('Not Quite!', `Check the spelling or tap a hint from the Word Bank.`, 'wrong');
+                    }
+                };
+
+                btnEl.addEventListener('click', evaluate);
+                inputEl.addEventListener('keydown', (e) => {
+                    if (e.key === 'Enter') {
+                        e.preventDefault();
+                        evaluate();
+                    }
+                });
+
+                grid.appendChild(card);
+            });
+
+            host.appendChild(grid);
+        }
+
+        // Hook selectUnit so 'vocabpics' renders seamlessly alongside existing units
+        const prevSelectUnit = typeof selectUnit === 'function' ? selectUnit : null;
+        selectUnit = function(unitKey) {
+            document.querySelectorAll('.unit-tab').forEach(t => t.classList.remove('tab-active'));
+            const activeTab = document.getElementById('tab-' + unitKey);
+            if (activeTab) activeTab.classList.add('tab-active');
+
+            if (unitKey === 'vocabpics') {
+                const badge = document.getElementById('unitBadge');
+                const title = document.getElementById('unitTitle');
+                const desc = document.getElementById('unitDesc');
+                const container = document.getElementById('questionsContainer');
+                const completeBanner = document.getElementById('unitCompleteBanner');
+
+                if (badge) badge.textContent = 'Picture Vocabulary & Theme Studio';
+                if (title) title.textContent = 'Vocabulary From Your Pictures';
+                if (desc) desc.textContent = 'Interactive vocabulary practice from Units 1–3 pictures, words in context, and target language with live themes and feedback.';
+                if (completeBanner) completeBanner.classList.add('hidden');
+                if (container) {
+                    container.innerHTML = '';
+                    renderPictureVocabularyTheme(container);
+                }
+                return;
+            }
+
+            if (prevSelectUnit) {
+                prevSelectUnit(unitKey);
+            }
+        };
+
+        // Initialize on load
+        window.onload = function() {
+            initSCORM();
+            selectUnit('welcome');
+        };
+
+        window.onbeforeunload = function() {
+            finishSCORM();
+        };
+
+        // ==========================================
+        // 7. SCORM 1.2 / 2004 LMS INTEGRATION & ZIP EXPORTER
+        // ==========================================
+        const SCORM = {
+            api: null,
+            version: null,
+            initialized: false
+        };
+
+        function findSCORMAPI(win) {
+            let attempts = 0;
+            while (win && attempts < 10) {
+                if (win.API_1484_11) {
+                    SCORM.version = "2004";
+                    return win.API_1484_11;
+                }
+                if (win.API) {
+                    SCORM.version = "1.2";
+                    return win.API;
+                }
+                if (win.parent && win.parent !== win) {
+                    win = win.parent;
+                } else if (win.opener) {
+                    win = win.opener;
+                } else {
+                    break;
+                }
+                attempts++;
+            }
+            return null;
+        }
+
+        function initSCORM() {
+            try {
+                SCORM.api = findSCORMAPI(window);
+                if (SCORM.api) {
+                    const res = SCORM.version === "2004" ? SCORM.api.Initialize("") : SCORM.api.LMSInitialize("");
+                    if (res === "true" || res === true) {
+                        SCORM.initialized = true;
+                        if (SCORM.version === "1.2") {
+                            SCORM.api.LMSSetValue("cmi.core.score.min", "0");
+                            SCORM.api.LMSSetValue("cmi.core.score.max", "100");
+                            SCORM.api.LMSSetValue("cmi.core.lesson_status", "incomplete");
+                            SCORM.api.LMSCommit("");
+                        } else {
+                            SCORM.api.SetValue("cmi.score.min", "0");
+                            SCORM.api.SetValue("cmi.score.max", "100");
+                            SCORM.api.SetValue("cmi.completion_status", "incomplete");
+                            SCORM.api.Commit("");
+                        }
+                    }
+                }
+            } catch (e) {
+                console.warn("SCORM LMS not detected (running in standalone mode).");
+            }
+        }
+
+        function reportScoreToSCORM(percentScore, isCompleted) {
+            if (!SCORM.initialized || !SCORM.api) return;
+            try {
+                const clamped = Math.max(0, Math.min(100, Math.round(percentScore)));
+                if (SCORM.version === "1.2") {
+                    SCORM.api.LMSSetValue("cmi.core.score.raw", String(clamped));
+                    if (isCompleted) {
+                        SCORM.api.LMSSetValue("cmi.core.lesson_status", clamped >= 50 ? "passed" : "completed");
+                    }
+                    SCORM.api.LMSCommit("");
+                } else if (SCORM.version === "2004") {
+                    SCORM.api.SetValue("cmi.score.raw", String(clamped));
+                    SCORM.api.SetValue("cmi.score.scaled", String((clamped / 100).toFixed(2)));
+                    if (isCompleted) {
+                        SCORM.api.SetValue("cmi.completion_status", "completed");
+                        SCORM.api.SetValue("cmi.success_status", clamped >= 50 ? "passed" : "failed");
+                    }
+                    SCORM.api.Commit("");
+                }
+            } catch (e) {
+                console.warn("SCORM score report error:", e);
+            }
+        }
+
+        function finishSCORM() {
+            if (!SCORM.initialized || !SCORM.api) return;
+            try {
+                if (SCORM.version === "1.2") {
+                    SCORM.api.LMSCommit("");
+                    SCORM.api.LMSFinish("");
+                } else {
+                    SCORM.api.Commit("");
+                    SCORM.api.Terminate("");
+                }
+                SCORM.initialized = false;
+            } catch (e) {}
+        }
+
+        // Hook global progress updates to report live score to SCORM LMS
+        const originalUpdateProgress = typeof updateGlobalProgress === 'function' ? updateGlobalProgress : null;
+        if (originalUpdateProgress) {
+            updateGlobalProgress = function() {
+                originalUpdateProgress();
+                const bar = document.getElementById('globalProgress');
+                const pct = bar ? parseFloat(bar.style.width) || 0 : 0;
+                reportScoreToSCORM(pct, pct >= 100);
+            };
+        }
+
+        // Generate and Download a Complete SCORM 1.2 .zip Package
+        async function exportScormZip() {
+            if (typeof JSZip === 'undefined') {
+                showToast('Export Error', 'ZIP library is still loading. Please try again in a second.', 'wrong');
+                return;
+            }
+            showToast('Building SCORM Package...', 'Generating imsmanifest.xml and index.html ZIP...', 'info');
+
+            const manifestXML = `<?xml version="1.0" standalone="no" ?>
+<manifest identifier="Grade7A_Review_Badria_Alfalahi" version="1.0"
+          xmlns="http://www.imsproject.org/xsd/imscp_rootv1p1p2"
+          xmlns:adlcp="http://www.adlnet.org/xsd/adlcp_rootv1p2"
+          xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+          xsi:schemaLocation="http://www.imsproject.org/xsd/imscp_rootv1p1p2 imscp_rootv1p1p2.xsd
+                              http://www.imsglobal.org/xsd/imsmd_rootv1p2p1 imsmd_rootv1p2p1.xsd
+                              http://www.adlnet.org/xsd/adlcp_rootv1p2 adlcp_rootv1p2.xsd">
+  <metadata>
+    <schema>ADL SCORM</schema>
+    <schemaversion>1.2</schemaversion>
+  </metadata>
+  <organizations default="ORG_GRADE7A">
+    <organization identifier="ORG_GRADE7A">
+      <title>Grade 7A Interactive Review - T. Badria Alfalahi</title>
+      <item identifier="ITEM_1" identifierref="RES_1" isvisible="true">
+        <title>Grade 7A Semester One Review &amp; Exam Practice</title>
+      </item>
+    </organization>
+  </organizations>
+  <resources>
+    <resource identifier="RES_1" type="webcontent" adlcp:scormtype="sco" href="index.html">
+      <file href="index.html"/>
+    </resource>
+  </resources>
+</manifest>`;
+
+            // Capture clean standalone HTML of this page
+            const htmlContent = "<!DOCTYPE html>\n" + document.documentElement.outerHTML;
+
+            const zip = new JSZip();
+            zip.file("imsmanifest.xml", manifestXML);
+            zip.file("index.html", htmlContent);
+
+            const blob = await zip.generateAsync({ type: "blob" });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement("a");
+            a.href = url;
+            a.download = "Grade7A_Review_T_Badria_Alfalahi_SCORM12.zip";
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+
+            playSound('complete');
+            showToast('SCORM Package Ready!', 'Downloaded Grade7A_Review_T_Badria_Alfalahi_SCORM12.zip', 'correct');
+        }
+    </script>
+</body>
+</html>
